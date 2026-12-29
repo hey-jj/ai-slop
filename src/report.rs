@@ -101,13 +101,12 @@ pub struct Report {
 }
 
 impl Report {
-    /// Stable exit code with precedence 30 > 40 > 10 > 20 > 0. The error
-    /// states are produced by the binary from `AnalysisError`, so a report
-    /// only ever maps to 10, 20, or 0.
+    /// Stable exit code with precedence 30 > 40 > 10 > 20 > 0. Empty
+    /// input retains the coverage report but fails closed with code 40.
     pub fn exit_code(&self) -> i32 {
         match self.result_state.as_str() {
             "instrumentation_error" => 30,
-            "unsupported_input" => 40,
+            "unsupported_input" | "empty_input" => 40,
             "violations_present" => 10,
             "candidates_present" => 20,
             _ => 0,
@@ -451,7 +450,16 @@ pub fn assemble(
             _ => {}
         }
     }
-    let result_state = if has_violation {
+    let prose_bytes: usize = doc
+        .regions
+        .iter()
+        .filter(|r| r.kind == RegionKind::Prose)
+        .map(|r| r.range.len())
+        .sum();
+    let result_state = if prose_bytes == 0 {
+        notes.push("no prose to check".to_string());
+        "empty_input"
+    } else if has_violation {
         "violations_present"
     } else if has_candidate {
         "candidates_present"
@@ -459,12 +467,6 @@ pub fn assemble(
         "no_findings"
     };
 
-    let prose_bytes: usize = doc
-        .regions
-        .iter()
-        .filter(|r| r.kind == RegionKind::Prose)
-        .map(|r| r.range.len())
-        .sum();
     let excluded = doc
         .regions
         .iter()

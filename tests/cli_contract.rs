@@ -48,6 +48,22 @@ fn clean_doc_exits_zero_with_pure_json_stdout() {
 }
 
 #[test]
+fn zero_prose_fails_with_a_report() {
+    for input in ["", "   \n\n\t\n", "```\nonly code\n```\n"] {
+        let (code, stdout, _) = run_stdin(
+            &["check", "--profile", "internal-doc", "-"],
+            input.as_bytes(),
+        );
+        let v: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+        assert_eq!(v["coverage"]["segmentation"]["prose_bytes"], 0);
+        assert_eq!(v["result_state"], "empty_input", "input: {input:?}");
+        assert_eq!(code, 40);
+        assert_eq!(v["artifact"]["bytes"], input.len());
+        assert!(v["findings"].is_array());
+    }
+}
+
+#[test]
 fn public_comment_profile_is_accepted() {
     let (code, stdout, _) = run_stdin(
         &["check", "--profile", "public-comment", "-"],

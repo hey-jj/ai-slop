@@ -27,7 +27,12 @@ stdout carries a single JSON result, and diagnostics go to stderr.
 | 10 | violation findings, or a failed verify |
 | 20 | unresolved candidate findings |
 | 30 | instrumentation error, fail closed |
-| 40 | unsupported input, fail closed |
+| 40 | unsupported input or no prose to check, fail closed |
+
+If segmentation finds zero prose bytes, `check` returns `empty_input`
+instead of `no_findings`. This includes empty files, whitespace-only input
+and documents consisting solely of excluded regions such as fenced code.
+The JSON report still includes the artifact, coverage and findings.
 
 Exit 0 means the check completed with nothing blocking. Before you trust
 it, read the coverage block, and treat any result state you do not

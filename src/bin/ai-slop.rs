@@ -99,7 +99,7 @@ fn usage() -> &'static str {
      10  violation findings, or a failed verify\n  \
      20  unresolved candidate findings\n  \
      30  instrumentation error, fail closed\n  \
-     40  unsupported input, fail closed"
+     40  unsupported input or no prose to check, fail closed"
 }
 
 fn read_input(path: Option<&str>) -> Result<Vec<u8>, String> {
